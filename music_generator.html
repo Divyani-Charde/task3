@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Music Generator</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #222;
+      color: white;
+    }
+
+    button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🎵 AI Music Generator (No Install)</h2>
+
+<button onclick="generateMusic()">Generate Music</button>
+<button onclick="playMusic()">▶ Play</button>
+
+<p id="status"></p>
+
+<script>
+// 🎼 NOTES (C Major Scale)
+const notes = ["C4","D4","E4","F4","G4","A4","B4"];
+
+// 🎼 Generated sequence
+let sequence = [];
+
+// 🎼 Generate music (Markov-like)
+function generateMusic() {
+  sequence = [];
+  
+  for (let i = 0; i < 20; i++) {
+    const randomNote = notes[Math.floor(Math.random() * notes.length)];
+    sequence.push(randomNote);
+  }
+
+  document.getElementById("status").innerText =
+    "Generated: " + sequence.join(" ");
+}
+
+// 🎼 Convert note to frequency
+function noteToFreq(note) {
+  const map = {
+    "C4":261.63,"D4":293.66,"E4":329.63,
+    "F4":349.23,"G4":392.00,"A4":440.00,"B4":493.88
+  };
+  return map[note];
+}
+
+// 🎼 Play sequence
+function playMusic() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let time = ctx.currentTime;
+
+  sequence.forEach(note => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.frequency.value = noteToFreq(note);
+    osc.type = "sine";
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(time);
+    osc.stop(time + 0.3);
+
+    time += 0.35;
+  });
+}
+</script>
+
+</body>
+</html>
